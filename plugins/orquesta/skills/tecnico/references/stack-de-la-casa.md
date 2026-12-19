@@ -1,6 +1,6 @@
 # House stack
 
-The default technology for orquesta projects. Using one stack everywhere makes builds predictable, reviews faster and the person never has to choose technologies. The architect uses it unless the product needs something it cannot do (a native phone app, heavy real-time, an existing codebase in another stack). Any deviation is recorded in `docs/tecnico/arquitectura.md` with its reason, and in memory as a decision.
+The default technology for orquesta projects. Using one stack everywhere makes builds predictable, reviews faster and the person never has to choose technologies. The technical plan uses it unless the product needs something it cannot do (a native phone app, heavy real-time, an existing codebase in another stack). Any deviation is recorded in `docs/tecnico/arquitectura.md` with its reason, and in memory as a decision.
 
 Use the latest stable version of each tool at project start, pinned in the lockfile. Check current versions and setup commands in the official docs (WebFetch) rather than from memory.
 
@@ -18,13 +18,13 @@ Use the latest stable version of each tool at project start, pinned in the lockf
 | Sign-in | Auth.js, unless the product needs something else | Proven sessions and password handling |
 | Email | A transactional email provider behind `src/server/email/**` | Swappable; fakeable in tests |
 | Payments | Stripe behind `src/server/pagos/**` (only when the product needs payments) | Test mode for safe testing |
-| Unit tests | Vitest with two projects: `backend` (node) and `frontend` (jsdom + Testing Library); files next to the code (`*.test.ts(x)`) | Fast quick tests (level 1); each builder runs only its side |
-| Acceptance, journeys, regression | Playwright Test (browser and API requests) under `tests/` | One runner for the whole testing team |
+| Unit tests | Vitest with two projects: `backend` (node) and `frontend` (jsdom + Testing Library); files next to the code (`*.test.ts(x)`) | Fast quick tests (level 1); each WP runs the tests of its own side |
+| Acceptance, journeys, regression | Playwright Test (browser and API requests) under `tests/` | One runner for the whole testing series |
 | Hosting (when the person approves the cost) | Vercel + managed PostgreSQL | Free or low tiers for small apps; confirm current prices before quoting |
 
 ## Zones (`docs/tecnico/zonas.json`)
 
-Which files each builder may write. Adjust to the real tree; keep frontend and backend disjoint.
+Which part of the tree is frontend, backend or shared. The build skills stay on their side, and a review checks it. Adjust to the real tree; keep frontend and backend disjoint.
 
 A glob starting with `!` excludes: the frontend owns `src/app/` except the API routes.
 
@@ -44,11 +44,11 @@ A glob starting with `!` excludes: the frontend owns `src/app/` except the API r
 }
 ```
 
-Shared files may be changed by either builder, but never by two at the same time: the board must not run two WPs in parallel if both touch a shared file.
+A WP of either side may change shared files when its *Archivos en alcance* lists them.
 
 ## Commands (`docs/tecnico/comandos.json`)
 
-The quick-test hook runs `pruebas_rapidas.<frontend|backend>` when a builder finishes; the reviewer and the testing team read the rest.
+The build skills run `pruebas_rapidas.<frontend|backend>` before a WP is done; the review series (`orquesta:revisar`, `orquesta:pruebas`) reads the rest when the person asks for it.
 
 ```json
 {
@@ -68,7 +68,7 @@ The quick-test hook runs `pruebas_rapidas.<frontend|backend>` when a builder fin
 }
 ```
 
-`--passWithNoTests` keeps an empty area from failing the quick tests. Commands run from the project root. The two Vitest projects keep each builder's quick tests on its own side, so a backend WP built in parallel never blocks the frontend builder (and the other way round).
+`--passWithNoTests` keeps an empty area from failing the quick tests. Commands run from the project root. The two Vitest projects keep each side's quick tests apart, so a WP is checked by the tests of its own side.
 
 ## Walking skeleton (always WP-001 backend + WP-002 frontend)
 
@@ -81,9 +81,9 @@ The first two work packages make everything else possible.
   - `backend`: environment `node`, includes `src/server/**/*.test.ts` and `src/app/api/**/*.test.ts`.
   - `frontend`: environment `jsdom`, includes `src/components/**/*.test.{ts,tsx}`, `src/hooks/**/*.test.{ts,tsx}` and `src/app/**/*.test.tsx`, excludes `src/app/api/**`; a setup file with `@testing-library/jest-dom`; dev dependencies `jsdom`, `@testing-library/react`, `@testing-library/jest-dom`, `@vitejs/plugin-react`.
   - One trivial passing test under `src/server/`. `npx vitest run --project frontend --passWithNoTests` must pass too.
-- `@playwright/test` as a dev dependency (the testing team writes `tests/e2e/playwright.config.ts` and every test under `tests/`).
+- `@playwright/test` as a dev dependency (the testing skills write `tests/e2e/playwright.config.ts` and every test under `tests/` when an evaluation is asked for).
 - `.env.example` listing every variable; `.env` ignored by git.
-- Every command in `comandos.json` works; the reviewer of WP-001 runs them all.
+- Every command in `comandos.json` works: WP-001 is done only after running each one.
 
 **WP-002 · frontend · Base visual** (from the design system in `docs/diseno/`)
 - `docs/diseno/tokens.css` copied unchanged to `src/app/tokens.css` and imported after Tailwind in `src/app/globals.css`; the page base (background `fondo`, text `texto`, text face) set there.

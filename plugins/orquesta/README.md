@@ -1,6 +1,8 @@
 # Orquesta
 
-Sistema único de vibe coding para Claude Code, pensado para personas que no programan. Conversas con un solo agente, el **orquestador**, en lenguaje natural. Él te guía por cinco etapas para que veas tu app antes de construirla, incluido su aspecto: un **diseñador** te propone tres estilos con tus pantallas reales y tú eliges. Después dirige a un equipo técnico que la construye por fases y a un equipo de pruebas que la evalúa contra lo que pediste. Todos trabajan con la memoria del proyecto.
+Sistema único de vibe coding para Claude Code, pensado para personas que no programan. Conversas con **un solo agente**, el **orquestador**, en lenguaje natural. Él te guía por cinco etapas para que veas tu app antes de construirla, incluido su aspecto: te propone tres estilos con tus pantallas reales y tú eliges. Después la diseña, la planifica y la construye él mismo, por fases. No hay equipo de subagentes: cada especialidad (diseño, arquitectura, frontend, backend, memoria…) es una **skill** que el orquestador carga cuando la necesita.
+
+La **revisión y las pruebas** no forman parte del flujo: son una serie de skills aparte. El orquestador te las sugiere al cerrar cada fase, pero solo se ejecutan cuando tú las pides.
 
 ## Instalación
 
@@ -9,7 +11,7 @@ Sistema único de vibe coding para Claude Code, pensado para personas que no pro
 /plugin install orquesta@system-agents --scope project
 ```
 
-Instálalo **por proyecto** (`--scope project`). El plugin convierte al orquestador en el agente principal de la sesión, así que no conviene activarlo en todas tus carpetas. Después abre Claude Code en la carpeta de tu proyecto y empieza a hablar:
+Instálalo **por proyecto** (`--scope project`). El plugin convierte al orquestador en el agente de la sesión, así que no conviene activarlo en todas tus carpetas. Después abre Claude Code en la carpeta de tu proyecto y empieza a hablar:
 
 ```text
 Quiero una app para que mi barbería reciba reservas online.
@@ -29,63 +31,63 @@ Requisitos: Claude Code y `node` en el PATH (lo usan los hooks y los scripts).
 
 Modos de construcción: **por fases** (se detiene al final de cada fase), **de un tiro** (todo seguido; solo te interrumpe por decisiones tuyas) o **hasta la fase N**. Puedes cambiar cuando quieras: «para aquí», «sigue de un tiro», «¿cómo vamos?».
 
-Para revisar una app que ya existe, pídeselo: «audita mi app».
+En cada fase, el orquestador construye los paquetes de trabajo uno por uno (cada uno con sus pruebas rápidas en verde), guarda cada paquete en git y, al terminar la fase, te cuenta qué ya puedes hacer y cómo probarlo.
 
-Los **cambios solo visuales** («otros colores», «más aire en la agenda») van por una vía aparte que no toca la parte que guarda los datos: diseñador → paquetes solo de frontend → revisión → pruebas de las pantallas afectadas.
+Los **cambios solo visuales** («otros colores», «más aire en la agenda») van por una vía aparte que no toca la parte que guarda los datos: ajuste del diseño → paquetes solo de frontend.
+
+## Revisión y pruebas: aparte, cuando tú quieras
+
+Nada de esto corre solo. Al cerrar una fase, el orquestador te lo sugiere en una línea; tú decides si lo haces y cuándo, en palabras («revisa la fase 1», «prueba la app como un usuario», «busca fallos en las reservas») o con el comando:
+
+| Comando | Qué hace |
+| --- | --- |
+| `/orquesta:revisar [WP-xxx \| fase N]` | Revisión independiente: ejecuta todas las comprobaciones y contrasta lo construido con tus specs, el contrato y el diseño. PASS o FAIL con hallazgos numerados |
+| `/orquesta:pruebas fase N \| app \| re-prueba FALLO-xxx \| auditoria \| resumen` | Evaluación desde tus specs con las cuatro especialidades, registro de fallos e informe para ti con capturas y video. `auditoria` revisa una app que ya existe |
+| `/orquesta:probar-recorridos` · `probar-servidor` · `probar-limites` · `probar-experiencia` | Una sola especialidad: recorridos en navegador real · reglas y permisos · casos límite y seguridad básica · móvil, accesibilidad, textos y diseño |
+
+Mientras revisa, el orquestador no arregla nada: anota. Después te cuenta el resultado en simple y te ofrece corregir lo que falló; si dices que sí, planifica paquetes de corrección, los construye y te ofrece volver a probar.
 
 ## El estilo de la casa
 
-Por defecto, cada app parte de una estética **cálida, editorial y serena**, inspirada en el lenguaje visual de Anthropic: fondos de papel, letras de libro en los títulos, un solo color de acento terroso, mucho aire y movimiento sobrio. No es un uniforme: en cada proyecto el diseñador propone tres direcciones (A · fiel a la casa, B · la casa con el mundo de tu producto, C · un salto más atrevido), cada una con una **firma** propia, y si ya tienes marca, tu marca manda. La guía completa está en [`skills/diseno/references/estetica-de-la-casa.md`](skills/diseno/references/estetica-de-la-casa.md); un ejemplo real, en [`ejemplos/barberia`](../../ejemplos/barberia/).
+Por defecto, cada app parte de una estética **cálida, editorial y serena**, inspirada en el lenguaje visual de Anthropic: fondos de papel, letras de libro en los títulos, un solo color de acento terroso, mucho aire y movimiento sobrio. No es un uniforme: en cada proyecto se proponen tres direcciones (A · fiel a la casa, B · la casa con el mundo de tu producto, C · un salto más atrevido), cada una con una **firma** propia, y si ya tienes marca, tu marca manda. La guía completa está en [`skills/diseno/references/estetica-de-la-casa.md`](skills/diseno/references/estetica-de-la-casa.md); un ejemplo real, en [`ejemplos/barberia`](../../ejemplos/barberia/).
 
-## El equipo
+## Un agente y sus skills
 
-| Agente | Modelo | Qué hace | Escribe en |
-| --- | --- | --- | --- |
-| `orquestador` (principal) | opus | Conversa contigo, escribe tu capa de producto y los flujos, delega, hace cumplir los gates, te reporta en simple | `docs/producto/**`, estado del tablero |
-| `scout` | haiku | Explora el código y responde preguntas concretas | — |
-| `disenador` | opus | Propone tres direcciones visuales con tus pantallas, escribe el sistema de diseño que elegiste y lo ajusta en cambios solo visuales | `docs/diseno/**` |
-| `arquitecto` | opus | Traduce tu capa a la técnica: stack, datos, contrato frontend↔backend, zonas, comandos, paquetes de trabajo | `docs/tecnico/**` |
-| `builder-frontend` | opus | Construye un paquete de pantallas, fiel al sistema de diseño (solo tokens y componentes base) | Zona frontend |
-| `builder-backend` | sonnet | Construye un paquete de servidor, datos y reglas | Zona backend |
-| `reviewer` | opus | Revisa cada paquete, ejecuta todas las pruebas y, en frontend, comprueba el diseño | — |
-| `jefe-de-pruebas` | opus | Evalúa cada fase desde tus specs y dirige a los testers | `docs/pruebas/**`, `tests/aceptacion`, `tests/e2e`, `tests/regresion` |
-| `tester-recorridos` · `tester-servidor` · `tester-limites` · `tester-experiencia` | sonnet | Recorridos en navegador real · reglas y permisos · casos límite y seguridad básica · móvil, accesibilidad y textos | `tests/…`, evidencias |
-| `archivista` | sonnet | Escribe la memoria del proyecto | `docs/project-memory/**` |
+| | Nombre | Para qué |
+| --- | --- | --- |
+| Agente | `orquestador` (opus) | Conversa contigo, escribe tu capa de producto y los flujos, y construye la app cargando las skills; te reporta en simple |
+| Skill de flujo | `orquesta:producto` | Las cinco etapas, plantillas, formatos de flujos y visuales, reglas de lenguaje. `validar`, `generar`, `todo` |
+| Skill de flujo | `orquesta:diseno` | Estilo de la casa, tres direcciones visuales, sistema de diseño y ajustes; validador de tokens. `direcciones`, `sistema`, `ajuste`, `validar`, `generar` |
+| Skill de flujo | `orquesta:tecnico` | Capa técnica: stack de la casa, datos, contrato frontend↔backend, paquetes de trabajo, re-planes y paquetes de corrección |
+| Skill de flujo | `orquesta:construir-backend` | Construir un paquete de servidor, datos y reglas (también el esqueleto) |
+| Skill de flujo | `orquesta:construir-frontend` | Construir un paquete de pantallas, fiel al sistema de diseño (solo tokens y componentes base) |
+| Skill de flujo | `orquesta:explorar` | Responder una pregunta concreta sobre el código o mapear una app que ya existe |
+| Skill de flujo | `orquesta:memoria` | La memoria del proyecto: `init`, `load`, `sync`, `archive`, `status` |
+| Skill de revisión | `orquesta:revisar` | Revisión independiente de un paquete, una fase o los cambios pendientes |
+| Skill de revisión | `orquesta:pruebas` | Evaluaciones (fase, re-prueba, app, auditoría) y registro de fallos |
+| Skill de revisión | `orquesta:probar-recorridos` · `orquesta:probar-servidor` · `orquesta:probar-limites` · `orquesta:probar-experiencia` | Las cuatro especialidades de prueba |
 
 ## Lo que crea en tu proyecto
 
 ```text
 docs/
-  producto/        tu capa, en lenguaje natural (la escribe el orquestador)
-  diseno/          el aspecto de tu app: direcciones, tokens, sistema y referencia navegable (la escribe el diseñador)
-  tecnico/         la capa técnica (la escribe el arquitecto)
-  pruebas/         planes, matriz de cobertura, registro de fallos, informes
-  project-memory/  la memoria del proyecto (la escribe el archivista)
+  producto/        tu capa, en lenguaje natural
+  diseno/          el aspecto de tu app: direcciones, tokens, sistema y referencia navegable
+  tecnico/         la capa técnica: contrato, datos, tablero y paquetes de trabajo
+  pruebas/         solo si pides revisión o pruebas: revisiones, planes, registro de fallos, informes
+  project-memory/  la memoria del proyecto
 tests/
-  aceptacion/ · e2e/ · regresion/   pruebas del equipo de pruebas
+  aceptacion/ · e2e/ · regresion/   pruebas de la serie de revisión (solo si las pides)
 ```
 
 ## Reglas que se cumplen solas (hooks)
 
 | Hook | Evento | Qué garantiza |
 | --- | --- | --- |
-| `guardia.js` | PreToolUse | Cada rol escribe solo en su zona y ejecuta solo lo que su trabajo necesita (las zonas admiten exclusiones: `"!src/app/api/**"`). El orquestador lee con propósito (lo voluminoso lo delega al scout), solo delega en su equipo y solo usa `git merge --no-ff` para cerrar una fase; el jefe de pruebas solo lanza testers; los builders no tocan las pruebas de aceptación ni de regresión ni el diseño; nadie escribe a mano `tokens.css`; nadie salta pruebas; el archivista conserva los límites de tu plugin original |
-| `contexto.js` | SubagentStart | Cada subagente nace con la memoria, tu capa de producto, lo técnico esencial, los fallos pendientes y las reglas de su rol |
-| `cierre.js` | SubagentStop | Ningún agente termina sin su reporte (el del diseñador, con su modo); un builder que dice «done» no termina con las pruebas rápidas en rojo (nivel 1) |
+| `guardia.js` | PreToolUse | Un solo agente: no se lanzan subagentes (cada especialidad es una skill). Nadie escribe a mano `tokens.css`; nadie salta ni aísla pruebas; nada de git destructivo (push forzado, `reset --hard`, `clean -f`, descartar archivos, borrar ramas a la fuerza, `rebase`, `--amend`); no se leen secretos (`.env`, claves); se lee con propósito (nada de archivos generados o enormes de una vez) |
 | `diagramas.js` | PostToolUse | Al guardar un flujo o un visual: valida, genera el `.md` y el `.excalidraw` y devuelve los errores |
 | `diseno.js` | PostToolUse | Al guardar `docs/diseno/tokens.json`: valida roles, contraste AA y tipografías, y genera `tokens.css` |
-| `recordatorio.js` | PostToolUse (Agent, SendMessage) | Recuerda al orquestador el siguiente gate (también tras el diseñador y al retomar un agente), guarda solo los archivos del paquete cuando hay otro abierto, integra cada fase en la rama base y cuenta los FAIL por paquete (máx. 2 ciclos) |
 | `inicio.js` | SessionStart | Retoma donde quedaste: memoria, etapa, tablero y fallos pendientes |
-
-## Skills
-
-| Skill | Para qué |
-| --- | --- |
-| `orquesta:producto` | Etapas, plantillas, formatos de flujos y visuales, reglas de lenguaje. `validar`, `generar`, `todo` |
-| `orquesta:diseno` | Estilo de la casa, direcciones, plantillas del sistema de diseño y validador de tokens. `validar`, `generar` |
-| `orquesta:tecnico` | Stack de la casa, plantillas de la capa técnica, reglas de paquetes |
-| `orquesta:pruebas` | Evaluaciones (fase, re-prueba, app, auditoría) y registro de fallos |
-| `orquesta:memoria` | La memoria del proyecto: `init`, `load`, `sync`, `archive`, `status` |
 
 ## Scripts
 
@@ -104,10 +106,10 @@ node --test tests/*.test.js
 
 ## Límites conocidos
 
-- La guardia reconoce a cada agente por el `agent_type` que Claude Code pasa a los hooks. Si un entorno no lo enviara, las reglas quedan solo como instrucciones.
-- Por la terminal, un agente podría escribir donde no debe con comandos poco comunes; la guardia bloquea los casos habituales y el reviewer revisa qué archivos cambiaron.
+- La guardia reconoce al orquestador por el `agent_type` que Claude Code pasa a los hooks. Si un entorno no lo enviara, las reglas quedan solo como instrucciones.
+- Con un solo agente, el orquestador lleva la conversación y la construcción en el mismo contexto: por eso lee con propósito y guarda lo importante en los documentos y en la memoria del proyecto.
+- Sin revisión automática, nada verifica de forma independiente lo construido hasta que la pidas: las pruebas rápidas de cada paquete son la única red dentro del flujo. Pide `/orquesta:revisar` o `/orquesta:pruebas` antes de publicar o de mostrar la app a otros.
 - Las pruebas de seguridad son básicas, no una auditoría profesional.
 - Las direcciones y la referencia son HTML que abres en tu navegador; las tipografías vienen de Google Fonts, así que se ven completas con internet.
-- Frontend y backend en paralelo comparten la carpeta de trabajo: cada uno guarda solo sus archivos, pero un error a medio hacer de uno puede aparecer en las comprobaciones del otro (el reviewer lo separa como «ajeno»). Espacios de trabajo aislados quedan para una versión posterior.
 - Publicar la app en internet requiere tu cuenta de alojamiento y tu OK sobre el costo.
-- Los hooks necesitan `node`; si falta, fallan abiertos (no bloquean) y no se inyecta contexto.
+- Los hooks necesitan `node`; si falta, fallan abiertos (no bloquean).

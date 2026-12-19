@@ -1,6 +1,8 @@
-# Visión del sistema de agentes · v1
+# Visión del sistema de agentes · v1 → v2
 
-> **Estado:** implementado en [`plugins/orquesta`](../../plugins/orquesta/) (v1.1: diseñador y estilo de la casa; ver sección 18). Este documento explica el diseño; el [README del plugin](../../plugins/orquesta/README.md) explica la instalación y el uso. Las decisiones de la sección 16 se tomaron con las recomendaciones, salvo el empaquetado: es un **sistema único** (un solo plugin) que reemplaza a los plugins anteriores.
+> **v2 (vigente): un solo agente con skills, y la revisión aparte del flujo.** Las secciones 1 a 18 describen el diseño de la v1, con su equipo de subagentes; la [sección 19](#19-cambios-de-la-v2-un-agente-y-skills) resume qué cambió y es la que manda donde haya diferencias.
+>
+> **Estado:** implementado en [`plugins/orquesta`](../../plugins/orquesta/) (v1.1: diseñador y estilo de la casa, sección 18; v2.0: un agente con skills, sección 19). Este documento explica el diseño; el [README del plugin](../../plugins/orquesta/README.md) explica la instalación y el uso. Las decisiones de la sección 16 se tomaron con las recomendaciones, salvo el empaquetado: es un **sistema único** (un solo plugin) que reemplaza a los plugins anteriores.
 
 Este documento es el mapa general. Dos temas tienen su propio documento:
 
@@ -441,3 +443,35 @@ Pendiente para próximas versiones:
 | Zonas con exclusiones (`"!src/app/api/**"`) | El frontend no podía escribir pruebas ni componentes dentro de `src/app` |
 | Integración de cada fase en la rama base (`merge --no-ff`) | Antes las ramas de fase se apilaban y la rama principal nunca recibía la app |
 | Recordatorio también al retomar un agente (`SendMessage`) y aviso si se lanzó en segundo plano | Los gates no se saltan al corregir, y no hay falsas alarmas |
+
+---
+
+## 19. Cambios de la v2: un agente y skills
+
+**Un solo agente.** Queda solo el **orquestador**. Los otros doce agentes se convirtieron en **skills** que el orquestador conoce (están en su mapa) y carga a conveniencia, cuando llega su momento:
+
+| Antes (v1, subagente) | Ahora (v2, skill) | Tipo |
+| --- | --- | --- |
+| `disenador` | `orquesta:diseno` (modos `direcciones`, `sistema`, `ajuste`) | Flujo |
+| `arquitecto` | `orquesta:tecnico` (preparar, re-planificar, huecos, corrección, visual) | Flujo |
+| `builder-backend` | `orquesta:construir-backend` | Flujo |
+| `builder-frontend` | `orquesta:construir-frontend` | Flujo |
+| `scout` | `orquesta:explorar` | Flujo |
+| `archivista` | `orquesta:memoria` (ahora escribe directamente, con los mismos límites y comprobaciones) | Flujo |
+| `reviewer` | `orquesta:revisar` | Revisión, aparte |
+| `jefe-de-pruebas` | `orquesta:pruebas` | Revisión, aparte |
+| `tester-recorridos` · `tester-servidor` · `tester-limites` · `tester-experiencia` | `orquesta:probar-recorridos` · `probar-servidor` · `probar-limites` · `probar-experiencia` | Revisión, aparte |
+
+**La revisión sale del flujo.** Construir una fase ya no pasa por reviewer ni por jefe de pruebas: cada paquete termina con sus pruebas rápidas en verde, su sección *Resultado* en el archivo del paquete y un commit; la fase se cierra con una verificación completa, la memoria, tu resumen y el merge. La revisión, la búsqueda de fallos y las pruebas a fondo son una **serie de skills aparte**: el orquestador las sugiere en una línea al cerrar cada fase, y solo las ejecuta cuando tú las pides. Mientras revisa no arregla; después te ofrece corregir, y si aceptas planifica paquetes de corrección y te ofrece volver a probar.
+
+**Qué cambia por dentro:**
+
+| Qué | Cómo queda |
+| --- | --- |
+| Hooks | La guardia ya no reparte zonas por rol: bloquea subagentes, la escritura a mano de `tokens.css`, saltar pruebas, el git destructivo y la lectura de secretos o de archivos voluminosos. Se retiraron `contexto.js` (contexto para subagentes), `cierre.js` (reportes de subagentes) y `recordatorio.js` (gates tras cada subagente). Siguen `inicio.js`, `diagramas.js` y `diseno.js` |
+| Tablero | Sin columna «Paralelo con» ni estado «revision»: un paquete a la vez, `pendiente → en-curso → hecho` |
+| Huecos al construir | En vez de devolver un reporte, se resuelven en el momento: dudas de producto contigo, contrato con la skill técnica, diseño con un `ajuste` |
+| Commits | Uno por paquete terminado (`git add -A`), ya no hace falta separar archivos de un paquete paralelo |
+
+**Por qué.** Un solo hilo es más simple de seguir y de mantener, no pierde contexto entre agentes y no repite lecturas en cada subagente. La contrapartida: nada verifica de forma independiente lo construido hasta que lo pides, y la conversación y la construcción comparten contexto (por eso el orquestador lee con propósito y apoya todo en documentos y memoria). Los diagramas 01, 02, 03 y 06 siguen dibujando la v1.
+

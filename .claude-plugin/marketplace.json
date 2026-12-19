@@ -4,14 +4,14 @@
     "name": "Alexander Bozo"
   },
   "metadata": {
-    "description": "A single vibe-coding system for Claude Code, built for people who don't program: one orchestrator you talk to in plain language, a designer with a warm editorial house style, specialized builders, a spec-driven testing team and built-in project memory.",
-    "version": "1.1.0"
+    "description": "A single vibe-coding system for Claude Code, built for people who don't program: one agent you talk to in plain language that designs, plans and builds your app with skills (a warm editorial house style, technical planning, frontend and backend building, project memory), plus a separate review and testing series that runs only when you ask.",
+    "version": "2.0.0"
   },
   "plugins": [
     {
       "name": "orquesta",
       "source": "./plugins/orquesta",
-      "description": "Orchestrator (main thread) that guides you through vision, features, logic, experience and implementation in plain language; a designer who proposes three visual directions and writes the design system, technical architect, frontend and backend builders, reviewer, test lead with four testers, and built-in project memory with an archivist.",
+      "description": "One agent (main thread) that guides you through vision, features, logic, experience and implementation in plain language, then designs, plans and builds the app itself by loading skills: design directions and system, technical layer, frontend and backend building, exploration and project memory. Review and spec-driven testing are a separate series of skills, suggested but run only on request.",
       "category": "development"
     }
   ]

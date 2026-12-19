@@ -1,5 +1,5 @@
 {
-  "description": "Orquesta rules: session orientation, a role guard (each agent writes, runs and delegates only within its job), project context injected into every subagent, report and quick-test gates when subagents finish, flow, visual and design-token rendering on save, and gate reminders for the orchestrator.",
+  "description": "Orquesta rules: session orientation, a guard for the single orquesta agent (no subagents, generated tokens.css, no skipped tests, no destructive git, no secrets, purposeful reading), and flow, visual and design-token rendering on save.",
   "hooks": {
     "SessionStart": [
       {
@@ -10,7 +10,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Read|Grep|Write|Edit|MultiEdit|NotebookEdit|Bash|Agent|Task",
+        "matcher": "Read|Write|Edit|MultiEdit|NotebookEdit|Bash|Agent|Task",
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/guardia.js\"", "timeout": 10 }
         ]
@@ -22,26 +22,6 @@
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/diagramas.js\"", "timeout": 30 },
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/diseno.js\"", "timeout": 10 }
-        ]
-      },
-      {
-        "matcher": "Agent|Task|SendMessage",
-        "hooks": [
-          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/recordatorio.js\"", "timeout": 10 }
-        ]
-      }
-    ],
-    "SubagentStart": [
-      {
-        "hooks": [
-          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/contexto.js\"", "timeout": 10 }
-        ]
-      }
-    ],
-    "SubagentStop": [
-      {
-        "hooks": [
-          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/cierre.js\"", "timeout": 300 }
         ]
       }
     ]

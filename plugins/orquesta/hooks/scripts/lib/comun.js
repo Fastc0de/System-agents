@@ -8,23 +8,8 @@ const path = require("path");
 const PLUGIN = "orquesta";
 const PLUGIN_ROOT = path.resolve(__dirname, "..", "..", "..");
 
-const ROLES = [
-  "orquestador",
-  "scout",
-  "arquitecto",
-  "builder-frontend",
-  "builder-backend",
-  "reviewer",
-  "jefe-de-pruebas",
-  "tester-recorridos",
-  "tester-servidor",
-  "tester-limites",
-  "tester-experiencia",
-  "archivista",
-  "disenador",
-];
-const TESTERS = ["tester-recorridos", "tester-servidor", "tester-limites", "tester-experiencia"];
-const BUILDERS = ["builder-frontend", "builder-backend"];
+// orquesta has one agent; every specialty is a skill it loads.
+const ROLES = ["orquestador"];
 
 const ZONES = {
   producto: "docs/producto/",
@@ -39,14 +24,10 @@ const ZONES = {
   e2e: "tests/e2e/",
   regresion: "tests/regresion/",
 };
-const QA_TEST_DIRS = [ZONES.aceptacion, ZONES.e2e, ZONES.regresion];
-// Places a builder must never write: the product, design, technical, testing
-// and memory layers, the independent tests, and tool configuration.
-const BUILDER_PROTECTED = [ZONES.producto, ZONES.diseno, ZONES.tecnico, ZONES.pruebas, ZONES.memoria, ...QA_TEST_DIRS, ".claude/", ".git/"];
 
-// Maps an agent_type to one of our roles. Plugin-scoped names must carry our
-// prefix; a bare name is accepted because the main-thread agent may arrive
-// without it. Anything else is not ours and is left alone.
+// Maps an agent_type to our agent. Plugin-scoped names must carry our prefix;
+// a bare name is accepted because the main-thread agent may arrive without
+// it. Anything else is not ours and is left alone.
 function roleOf(agentType) {
   if (typeof agentType !== "string" || !agentType) return null;
   const parts = agentType.split(":");
@@ -115,38 +96,6 @@ function under(rel, prefix) {
   return b.endsWith("/") ? a.startsWith(b) : a === b;
 }
 
-// Minimal glob: ** any path, * any segment part, ? one character.
-function globToRegex(glob) {
-  let re = "";
-  const g = toPosix(glob);
-  for (let i = 0; i < g.length; i++) {
-    const c = g[i];
-    if (c === "*") {
-      if (g[i + 1] === "*") {
-        re += ".*";
-        i++;
-        if (g[i + 1] === "/") i++;
-      } else re += "[^/]*";
-    } else if (c === "?") re += "[^/]";
-    else re += c.replace(/[.+^${}()|[\]\\]/g, "\\$&");
-  }
-  return new RegExp("^" + re + "$");
-}
-
-function matchesAny(rel, globs) {
-  return (globs || []).some((g) => globToRegex(g).test(rel));
-}
-
-// A zone is a list of globs; a glob starting with "!" excludes what it
-// matches ("src/app/**", "!src/app/api/**"). A path is inside the zone when
-// some plain glob matches it and no excluding glob does.
-function inZone(rel, globs) {
-  const list = [].concat(globs || []).filter((g) => typeof g === "string" && g);
-  const include = list.filter((g) => !g.startsWith("!"));
-  const exclude = list.filter((g) => g.startsWith("!")).map((g) => g.slice(1));
-  return matchesAny(rel, include) && !matchesAny(rel, exclude);
-}
-
 function isSecretFile(file) {
   const base = toPosix(String(file)).split("/").pop().toLowerCase();
   if ([".env.example", ".env.sample", ".env.template"].includes(base)) return false;
@@ -176,49 +125,6 @@ function readText(file, max) {
   } catch (err) {
     return null;
   }
-}
-
-// Splits one simple command into words. Returns null for anything that is
-// not a single plain command: chaining, pipes, redirection, substitution,
-// newlines, unbalanced quotes, or a backslash outside quotes.
-function tokenize(command) {
-  const text = String(command).trim();
-  const tokens = [];
-  let current = "";
-  let started = false;
-  let quote = null;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (ch === "\n" || ch === "\r" || ch === "`") return null;
-    if (quote === "'") {
-      if (ch === "'") quote = null;
-      else current += ch;
-      continue;
-    }
-    if (ch === "$" && text[i + 1] === "(") return null;
-    if (quote === '"') {
-      if (ch === '"') quote = null;
-      else if (ch === "\\" && (text[i + 1] === '"' || text[i + 1] === "\\")) current += text[++i];
-      else current += ch;
-      continue;
-    }
-    if (ch === "'" || ch === '"') {
-      quote = ch;
-      started = true;
-    } else if (/\s/.test(ch)) {
-      if (started) tokens.push(current);
-      current = "";
-      started = false;
-    } else if (";&|<>\\".includes(ch)) {
-      return null;
-    } else {
-      current += ch;
-      started = true;
-    }
-  }
-  if (quote) return null;
-  if (started) tokens.push(current);
-  return tokens;
 }
 
 // Splits a shell line into simple command segments (on ; && || | and newlines),
@@ -298,9 +204,6 @@ function gitSubcommands(command) {
   return subs;
 }
 
-// Commands that add dependencies, which changes the app's manifests.
-const ADDS_PACKAGE = /\b(?:npm|pnpm|yarn|bun)\s+(?:i|install|add)\s+(?!-)[^\s]|\b(?:pnpm|yarn|bun)\s+add\b|\bpip3?\s+install\s+(?!-r\b)(?!-e\b)[^\s-]|\bpoetry\s+add\b|\bcargo\s+add\b|\bgo\s+get\b/;
-
 function deny(reason) {
   process.stderr.write("orquesta: " + reason + "\n");
   process.exit(2);
@@ -319,11 +222,7 @@ module.exports = {
   PLUGIN,
   PLUGIN_ROOT,
   ROLES,
-  TESTERS,
-  BUILDERS,
   ZONES,
-  QA_TEST_DIRS,
-  BUILDER_PROTECTED,
   roleOf,
   readInput,
   projectRoot,
@@ -331,20 +230,15 @@ module.exports = {
   toPosix,
   inTmp,
   under,
-  globToRegex,
-  matchesAny,
-  inZone,
   isSecretFile,
   SKIP_MARKERS,
   isTestFile,
   readJson,
   readText,
-  tokenize,
   segments,
   words,
   writeTargets,
   gitSubcommands,
-  ADDS_PACKAGE,
   deny,
   allow,
   emit,

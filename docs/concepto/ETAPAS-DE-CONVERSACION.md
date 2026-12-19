@@ -1,6 +1,8 @@
-# Conversación por etapas · v1
+# Conversación por etapas · v2
 
 > Parte de la [visión del sistema](VISION-DEL-SISTEMA.md). Describe cómo conversas con el orquestador desde la idea hasta la app terminada, pensado para una persona que no programa.
+>
+> **Desde la v2** el orquestador es el único agente: diseña, planifica y construye él mismo con skills, y la revisión y las pruebas corren aparte, solo cuando las pides (ver la [sección 19 de la visión](VISION-DEL-SISTEMA.md#19-cambios-de-la-v2-un-agente-y-skills)).
 
 ![Etapas de conversación](diagramas/05-etapas-de-conversacion.png)
 
@@ -134,8 +136,8 @@ Los **criterios de aceptación** se escriben aquí, en tu lenguaje ("con una con
 
 ## 4. Detrás de escena: después de tu luz verde
 
-1. El **arquitecto técnico** escribe la capa técnica (`docs/tecnico/`): tecnologías, datos, contrato frontend↔backend, spec técnica por funcionalidad y paquetes de trabajo por especialidad.
-2. El **orquestador** comprueba que cada funcionalidad y cada criterio tienen paquete y prueba prevista. Si algo no cuadra, lo resuelve con el arquitecto. Si hace falta tu opinión, te pregunta.
+1. El orquestador, con la skill **técnica**, escribe la capa técnica (`docs/tecnico/`): tecnologías, datos, contrato frontend↔backend, spec técnica por funcionalidad y paquetes de trabajo por especialidad.
+2. Comprueba que cada funcionalidad y cada criterio tienen su paquete. Si algo no cuadra, ajusta el plan. Si hace falta tu opinión, te pregunta.
 3. Te da un **resumen de 5 líneas** en simple, por ejemplo:
 
    ```text
@@ -143,10 +145,10 @@ Los **criterios de aceptación** se escriben aquí, en tu lenguaje ("con una con
    Los datos se guardan en un servicio en la nube con copia de seguridad diaria.
    Se construirá en 3 fases y 14 paquetes de trabajo.
    Con pocos usuarios, el alojamiento costaría alrededor de X al mes.
-   En cada fase verás capturas y un video de la app funcionando.
+   Al terminar cada fase te contaré qué ya puedes hacer y cómo probarlo.
    ```
 
-4. Empieza la construcción en el modo que elegiste.
+4. Empieza la construcción en el modo que elegiste: paquete por paquete, cada uno con sus pruebas rápidas en verde y guardado en git.
 
 ---
 
@@ -154,13 +156,13 @@ Los **criterios de aceptación** se escriben aquí, en tu lenguaje ("con una con
 
 | Modo | Qué pasa | Cuándo conviene |
 | --- | --- | --- |
-| **Por fases** | Al terminar cada fase se detiene, te muestra la demo y el informe de pruebas, y espera tu luz verde | Al principio, o cuando la app es nueva para ti |
-| **De un tiro** | Construye todas las fases seguidas, con sus pruebas. Solo te interrumpe por algo que solo tú puedes decidir: una duda de producto, un costo o un fallo que requiere elegir | Cuando confías en las specs y quieres el resultado final |
+| **Por fases** | Al terminar cada fase se detiene, te cuenta qué ya puedes hacer y cómo probarlo, y espera tu luz verde | Al principio, o cuando la app es nueva para ti |
+| **De un tiro** | Construye todas las fases seguidas. Solo te interrumpe por algo que solo tú puedes decidir: una duda de producto, un costo o un cambio a lo que aprobaste | Cuando confías en las specs y quieres el resultado final |
 | **Hasta la fase N** | De un tiro hasta la fase que digas, y ahí te muestra | Para avanzar rápido sin perder el control |
 
 Puedes cambiar de modo cuando quieras, en lenguaje natural: "para aquí", "sigue de un tiro", "haz hasta la fase 2 y me muestras", "¿cómo vamos?", "muéstrame lo que hay".
 
-En **todos** los modos se hacen las pruebas de cada fase. "De un tiro" no se salta controles: solo no se detiene a preguntarte.
+En **todos** los modos cada paquete termina con sus pruebas rápidas en verde. La **revisión y las pruebas a fondo** (recorridos en navegador, casos límite, accesibilidad, registro de fallos) no forman parte de ningún modo: el orquestador te las sugiere al cerrar cada fase y corren solo cuando las pides («revisa la fase 1», `/orquesta:pruebas fase 1`).
 
 ---
 
@@ -170,14 +172,14 @@ En **todos** los modos se hacen las pruebas de cada fase. "De un tiro" no se sal
 
 ```text
 Fase 1 · «Ya se puede reservar» — 6 de 9 paquetes listos
-✅ Registrarse — construido, revisado y probado
-✅ Iniciar sesión — construido, revisado y probado
+✅ Registrarse — construido
+✅ Iniciar sesión — construido
 🔨 Reservar una cita — la pantalla está lista; falta guardar la reserva
 ⏳ Ver mi agenda — pendiente
-Siguiente: terminar «Reservar una cita» y evaluar la fase.
+Siguiente: terminar «Reservar una cita» y cerrar la fase.
 ```
 
-**Informe de fase** (lo prepara el jefe de pruebas y te lo presenta el orquestador): qué puedes hacer ahora, resultado de las pruebas por funcionalidad, qué falló y cómo se arregló, capturas y video, y cómo probarlo tú. Hay un ejemplo completo en [Sistema de pruebas](SISTEMA-DE-PRUEBAS.md#8-el-informe-para-ti).
+**Cierre de fase**: qué puedes hacer ahora, por funcionalidad; qué cambió respecto a lo acordado y por qué; y cómo probarlo tú. Si además pides la evaluación de la fase, recibes el informe de pruebas completo, con resultados por funcionalidad, capturas y video; hay un ejemplo en [Sistema de pruebas](SISTEMA-DE-PRUEBAS.md#8-el-informe-para-ti).
 
 ---
 
@@ -186,11 +188,11 @@ Siguiente: terminar «Reservar una cita» y evaluar la fase.
 1. Lo dices como te salga: "quiero que también puedan reservar para otra persona".
 2. El orquestador identifica qué etapa y qué funcionalidades toca.
 3. Te explica el **impacto en simple**: qué cambia, qué de lo ya construido se modifica y cuánto trabajo extra supone más o menos (en paquetes, no en horas).
-4. Si confirmas, actualiza tu capa de producto (la funcionalidad y su flujo suben de versión), el arquitecto replanifica y el equipo sigue.
+4. Si confirmas, actualiza tu capa de producto (la funcionalidad y su flujo suben de versión), replanifica y sigue construyendo.
 
-Los cambios **siempre** entran por el orquestador. Ningún builder recibe cambios directos, así tu capa de producto nunca queda desactualizada respecto a lo que se construye.
+Los cambios **siempre** entran primero en tu capa de producto y después en el código, así nunca queda desactualizada respecto a lo que se construye.
 
-Los **cambios solo visuales** («otros colores», «la letra más grande», «más aire en la agenda») van por un camino más corto: el diseñador ajusta el estilo, te enseña la referencia actualizada y, con tu OK, se construyen paquetes solo de la parte que ves. La parte que guarda los datos no se toca.
+Los **cambios solo visuales** («otros colores», «la letra más grande», «más aire en la agenda») van por un camino más corto: se ajusta el estilo, te enseña la referencia actualizada y, con tu OK, se construyen paquetes solo de la parte que ves. La parte que guarda los datos no se toca.
 
 ---
 

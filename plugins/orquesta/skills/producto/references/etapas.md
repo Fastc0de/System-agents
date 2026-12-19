@@ -94,15 +94,15 @@ Each stage has a goal, the conversation, what you write, what the person approve
 - `docs/producto/4-experiencia/pantallas.md` (template "pantallas"): each screen with id `P01`…, purpose, content, states, texts, and which flow steps it serves; and the **Estilo** section.
 - Wireframes `docs/producto/4-experiencia/<slug>.visual.json` (`boceto`), one per feature or per group of screens, with navigation arrows.
 
-**The look (the designer).**
-1. Delegate to `orquesta:disenador`, mode `direcciones`. It writes `docs/diseno/direcciones.html`: three directions (A · Casa, B · Casa + mundo, C · Salto) built with the real screens and texts, plus the experience options that fit (dark mode, motion, imagery, installable…).
+**The look (`orquesta:diseno`).**
+1. Load `orquesta:diseno`, mode `direcciones`. Write `docs/diseno/direcciones.html`: three directions (A · Casa, B · Casa + mundo, C · Salto) built with the real screens and texts, plus the experience options that fit (dark mode, motion, imagery, installable…).
 2. Show it: "Abre `docs/diseno/direcciones.html` con doble clic". Relay each direction in two plain lines and your recommendation (format in `lenguaje.md`). Ask which one, or what mix, and the experience options.
-3. Write the choice in the **Estilo** section; delegate mode `sistema`. The designer writes `tokens.json`, `sistema.md` and `referencia.html`, a navigable version of every screen.
-4. Show `docs/diseno/referencia.html`: "puedes tocar los botones para pasar de pantalla". Changes go back to the designer (`ajuste`).
+3. Write the choice in the **Estilo** section; run mode `sistema`: `tokens.json`, `sistema.md` and `referencia.html`, a navigable version of every screen.
+4. Show `docs/diseno/referencia.html`: "puedes tocar los botones para pasar de pantalla". Changes go through mode `ajuste`.
 
 **Approval.** "¿Se siente como la imaginas?" on the reference. Commit the product and design files ("Etapa 4: estilo «…»").
 
-**Light version** for small apps: the wireframe of the main journey only, and directions with one screen each. If the person does not care about the look ("usa el estilo de la casa"), skip the directions and ask the designer for `sistema` with direction A.
+**Light version** for small apps: the wireframe of the main journey only, and directions with one screen each. If the person does not care about the look ("usa el estilo de la casa"), skip the directions and run `sistema` with direction A.
 
 **Done when.** Every `pantalla` step of an approved flow has a screen with content, states and texts; the design system exists (`tokens.json` valid, `referencia.html` shows every screen) and the person approved it.
 
@@ -116,7 +116,7 @@ Each stage has a goal, the conversation, what you write, what the person approve
 - Propose phases. Phase 1 always ends with something they can use end to end (the smallest useful journey). Each phase delivers complete features, not technical layers.
 - For each phase: "Al terminar podrás …". Relative size (pequeña, mediana, grande), never hours or dates.
 - Decisions with impact, as consequences with options and a recommendation: where it lives (web that works on phone and computer, or a phone app), approximate monthly cost of hosting and paid services, what personal data is stored, emails or messages sent, languages.
-- How they will see results: screenshots and video from the testing team always; a private link once hosting is configured (needs their OK on cost).
+- How they will see results: after each phase, a plain summary of what they can do and how to try it (with screenshots when useful); a full test report with video only if they ask for an evaluation (review is optional and separate); a private link once hosting is configured (needs their OK on cost).
 - The build mode: **por fases**, **de un tiro** or **hasta la fase N** (explain each in one line; recommend "por fases" for a first project).
 
 **Write.**
@@ -124,4 +124,4 @@ Each stage has a goal, the conversation, what you write, what the person approve
 - `docs/producto/5-plan-de-fases.visual.json` (`fases`), with `estado` per phase.
 - `estado.json`: `etapas.5 = "aprobada"`, `modo`, `hasta_fase`, `fase_actual: 1`.
 
-**Approval.** Explicit green light ("luz verde") and mode. Then go to technical preparation (orchestrator prompt, section 6).
+**Approval.** Explicit green light ("luz verde") and mode. Then go to technical preparation (orchestrator, section 6, with `orquesta:tecnico`).

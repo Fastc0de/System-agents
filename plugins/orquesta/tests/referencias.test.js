@@ -53,17 +53,64 @@ test("the ledger example in the testing templates parses cleanly", () => {
   assert.ok(entries[0].esperado && entries[0].paso && entries[0].reproducir && entries[0].detectado && entries[0].prueba);
 });
 
-test("agent definitions name only known roles and keep the team flat", () => {
-  const dir = path.join(PLUGIN, "agents");
-  const names = fs.readdirSync(dir).filter((f) => f.endsWith(".md"));
-  const delegators = [];
-  for (const f of names) {
-    const text = fs.readFileSync(path.join(dir, f), "utf8");
-    const name = (text.match(/^name:\s*(\S+)/m) || [])[1];
-    assert.equal(name + ".md", f);
-    assert.ok(comun.ROLES.includes(name), `${name} is a role the hooks know`);
-    if (/^- "Agent"$/m.test(text)) delegators.push(name);
+function walk(dir, out = []) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) walk(full, out);
+    else if (entry.name.endsWith(".md")) out.push(full);
   }
-  assert.equal(names.length, 13);
-  assert.deepEqual(delegators.sort(), ["jefe-de-pruebas", "orquestador"]);
+  return out;
+}
+
+const SKILLS = fs.readdirSync(path.join(PLUGIN, "skills")).filter((d) => fs.existsSync(path.join(PLUGIN, "skills", d, "SKILL.md")));
+
+test("one agent, and it cannot delegate", () => {
+  const names = fs.readdirSync(path.join(PLUGIN, "agents")).filter((f) => f.endsWith(".md"));
+  assert.deepEqual(names, ["orquestador.md"]);
+  const text = fs.readFileSync(path.join(PLUGIN, "agents", "orquestador.md"), "utf8");
+  assert.ok(comun.ROLES.includes((text.match(/^name:\s*(\S+)/m) || [])[1]));
+  assert.doesNotMatch(text, /^- "(Agent|Task|SendMessage)"$/m);
+  assert.match(text, /^- "Skill"$/m);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(PLUGIN, "settings.json"), "utf8")), { agent: "orquestador" });
+});
+
+test("every skill is well formed, and the orchestrator knows all of them", () => {
+  const agent = fs.readFileSync(path.join(PLUGIN, "agents", "orquestador.md"), "utf8");
+  for (const dir of SKILLS) {
+    const text = fs.readFileSync(path.join(PLUGIN, "skills", dir, "SKILL.md"), "utf8");
+    assert.equal((text.match(/^name:\s*(\S+)/m) || [])[1], dir, `${dir}/SKILL.md names itself`);
+    assert.match(text, /^description:\s*\S/m, `${dir} has a description`);
+    assert.ok(agent.includes("`orquesta:" + dir + "`"), `the orchestrator's map lists orquesta:${dir}`);
+  }
+});
+
+test("every orquesta:<name> mentioned in the plugin is an existing skill", () => {
+  const files = [...walk(path.join(PLUGIN, "agents")), ...walk(path.join(PLUGIN, "skills")), path.join(PLUGIN, "README.md")];
+  for (const file of files) {
+    const text = fs.readFileSync(file, "utf8");
+    for (const m of text.matchAll(/orquesta:([a-z][a-z-]*)(\*)?/g)) {
+      if (m[2]) continue; // a family, as in orquesta:probar-*
+      assert.ok(SKILLS.includes(m[1]) || m[1] === "orquestador", `${path.relative(PLUGIN, file)} names orquesta:${m[1]}, which does not exist`);
+    }
+  }
+});
+
+test("review and testing skills say they run only when the person asks", () => {
+  for (const dir of ["revisar", "pruebas", "probar-recorridos", "probar-servidor", "probar-limites", "probar-experiencia"]) {
+    const text = fs.readFileSync(path.join(PLUGIN, "skills", dir, "SKILL.md"), "utf8");
+    const description = (text.match(/^description:\s*(.*)$/m) || [])[1];
+    assert.match(description, /separate review series/, dir);
+    assert.match(description, /only when the person asks/, dir);
+  }
+});
+
+test("hooks.json runs only scripts that exist", () => {
+  const config = JSON.parse(fs.readFileSync(path.join(PLUGIN, "hooks", "hooks.json"), "utf8"));
+  const commands = Object.values(config.hooks).flat().flatMap((group) => group.hooks.map((h) => h.command));
+  assert.ok(commands.length >= 4);
+  for (const command of commands) {
+    const rel = command.match(/\$\{CLAUDE_PLUGIN_ROOT\}\/([^"]+)/)[1];
+    assert.ok(fs.existsSync(path.join(PLUGIN, rel)), rel);
+  }
+  assert.deepEqual(Object.keys(config.hooks).sort(), ["PostToolUse", "PreToolUse", "SessionStart"]);
 });

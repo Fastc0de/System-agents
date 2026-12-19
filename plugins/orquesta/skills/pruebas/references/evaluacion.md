@@ -1,15 +1,15 @@
 # How an evaluation works
 
-The test lead (`orquesta:jefe-de-pruebas`) runs every evaluation. It tests what was built against what the person asked for, in four testing levels: levels 1 and 2 belong to builders and the reviewer; **levels 3 and 4 belong to the testing team**.
+The `orquesta:pruebas` skill runs every evaluation, and only when the person asks for one: testing is a separate series, not a step of the build. It tests what was built against what the person asked for. Level 1 (quick tests) is part of each build; level 2 is `orquesta:revisar`; **levels 3 and 4 are evaluations**, run with the four specialty skills.
 
 ## Modes
 
 | Mode | When | Scope |
 | --- | --- | --- |
-| `fase N` | Every WP of phase N is reviewed and PASS | Features of phase N, everything that changed since the last evaluation, and the full regression suite |
-| `re-prueba` | Correction WPs for given FALLO ids were built and reviewed | Those FALLO tests, the features they touch, and the full regression suite |
-| `app` | After the last phase, or on request | Every feature of the product layer, end-to-end journeys, the full regression suite |
-| `auditoría` | An app exists without a product layer (or the person wants a check) | First map what the app does in plain language for the person to confirm; then `app` against the confirmed spec |
+| `fase N` | The person asks, usually after phase N closes | Features of phase N, everything that changed since the last evaluation, and the full regression suite |
+| `re-prueba` | The person asks, after correction WPs for given FALLO ids were built | Those FALLO tests, the features they touch, and the full regression suite |
+| `app` | The person asks, usually after the last phase | Every feature of the product layer, end-to-end journeys, the full regression suite |
+| `auditoría` | The person wants an app checked that exists without a product layer (or was built elsewhere) | First map what the app does in plain language for the person to confirm; then `app` against the confirmed spec |
 
 ## Inputs
 
@@ -21,17 +21,17 @@ The test lead (`orquesta:jefe-de-pruebas`) runs every evaluation. It tests what 
 
 ## Steps
 
-1. **Environment.** Make sure the app can run for tests: dependencies installed (`instalar`), data prepared (`preparar_datos`), browsers available (`npx playwright install chromium` if needed). If the project has no `tests/e2e/playwright.config.ts`, write it (see `plantillas.md`): `webServer` starts the app with `arrancar` at `url`; screenshots and video on. If something only a builder can fix blocks testing (a missing dependency, a broken start command), stop and report it as blocking.
+1. **Environment.** Make sure the app can run for tests: dependencies installed (`instalar`), data prepared (`preparar_datos`), browsers available (`npx playwright install chromium` if needed). If the project has no `tests/e2e/playwright.config.ts`, write it (see `plantillas.md`): `webServer` starts the app with `arrancar` at `url`; screenshots and video on. If something that needs a change to the app blocks testing (a missing dependency, a broken start command), stop and report it as blocking: an evaluation never fixes the app.
 2. **Regression first.** Run `pruebas_regresion` (the whole `tests/regresion/`). Record results. A FALLO whose test fails again after being `verificado` becomes `reincidente` (highest priority).
-3. **Coverage matrix.** Update `docs/pruebas/matriz-de-cobertura.md`: every criterion and every flow branch in scope → at least one test → which tester owns it. Criteria with no possible automated test get a manual check described step by step.
+3. **Coverage matrix.** Update `docs/pruebas/matriz-de-cobertura.md`: every criterion and every flow branch in scope → at least one test → which specialty owns it. Criteria with no possible automated test get a manual check described step by step.
 4. **Risk.** Order the work: money, personal data, access and data loss first; then what is new or changed; then fragile areas (features with several FALLOs or a reincidence); then the rest.
 5. **Plan.** Write `docs/pruebas/planes/<modo>-<n>.md` (template in `plantillas.md`).
-6. **Dispatch the testers in parallel**: one message with one `Agent` call per tester that has work. Each brief lists its features, cases (criterion or branch ids), environment notes and the report format. Testers:
-   - `orquesta:tester-recorridos`: user journeys in a real browser, branch by branch; screenshots and video.
-   - `orquesta:tester-servidor`: business rules, data, permissions and calculations through the API.
-   - `orquesta:tester-limites`: odd and hostile inputs, double actions, concurrency, access without permission.
-   - `orquesta:tester-experiencia`: phone and desktop sizes, accessibility, exact texts and messages, states.
-7. **Consolidate.** Merge results, remove duplicates, confirm each failure reproduces (run its test yourself), and classify severity:
+6. **Run the specialties one after the other**: load each skill that has work with its brief (features, cases as criterion or branch ids, environment notes, evidence folder; format in `plantillas.md`) and finish it before starting the next. Specialties:
+   - `orquesta:probar-recorridos`: user journeys in a real browser, branch by branch; screenshots and video.
+   - `orquesta:probar-servidor`: business rules, data, permissions and calculations through the API.
+   - `orquesta:probar-limites`: odd and hostile inputs, double actions, concurrency, access without permission.
+   - `orquesta:probar-experiencia`: phone and desktop sizes, accessibility, exact texts and messages, states.
+7. **Consolidate.** Merge the specialty reports, remove duplicates, confirm each failure reproduces (run its test again), and classify severity:
 
    | Severity | Meaning | Blocks the phase |
    | --- | --- | --- |
@@ -55,11 +55,11 @@ For each FALLO in the brief: run its regression test and the feature's acceptanc
 
 1. Map the app: routes, screens, server operations (use Glob/Grep/Read; run the app and look at it).
 2. Write a plain-language catalog proposal in `docs/pruebas/auditoria/catalogo-propuesto.md`: features (as the person would name them), the main steps of each, what happens on errors as observed. Mark what you could not determine.
-3. Return verdict `PASA CON OBSERVACIONES` with the catalog path and a note that the person must confirm it; the orchestrator turns the confirmed catalog into the product layer and asks for the `app` evaluation.
+3. Return verdict `PASA CON OBSERVACIONES` with the catalog path and a note that the person must confirm it; once confirmed, the catalog becomes the product layer and the `app` evaluation runs against it.
 
-## Integrity rules (enforced by hooks)
+## Integrity rules
 
-- Builders cannot modify `tests/aceptacion`, `tests/e2e` or `tests/regresion`; testers cannot modify app code.
-- Testers add regression tests but never change existing ones; only the test lead may change or retire a test, when the spec changed, recording why in the ledger (`retirado`).
-- Never skip or focus tests. A flaky test (passes and fails without changes) is a failure: register it.
-- A verdict without regression results is rejected by the stop hook.
+- The build never modifies `tests/aceptacion`, `tests/e2e` or `tests/regresion`; an evaluation never modifies app code.
+- Specialties add regression tests but never change existing ones; an existing test is changed or retired only when the spec changed, recording why in the ledger (`retirado`).
+- Never skip or focus tests (a hook blocks `.skip`, `.only` and similar). A flaky test (passes and fails without changes) is a failure: register it.
+- A verdict always carries the regression results.
