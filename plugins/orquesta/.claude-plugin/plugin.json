@@ -2,7 +2,7 @@
   "name": "orquesta",
   "displayName": "Orquesta",
   "version": "2.0.0",
-  "description": "A single vibe-coding system for people who don't program. You talk to one agent in plain language; it guides you through vision, features, logic, experience and implementation, lets you pick the look of your app from three visual directions (warm, editorial house style), then plans and builds it phase by phase, loading a skill for each specialty: design, technical architecture, frontend, backend, exploration and project memory. Review and testing are not part of the flow: a separate series of skills (review, phase or whole-app evaluation, four testing specialties, failure ledger) runs only when you ask.",
+  "description": "A single vibe-coding system for people who don't program. You talk to one agent in plain language; it guides you through vision, features, logic, experience and implementation, lets you pick your app's look from three visual directions (warm, editorial house style), then plans and builds it phase by phase, loading a skill for each specialty. Review and testing are a separate series of skills that run only when you ask.",
   "author": {
     "name": "Alexander Bozo"
   },
