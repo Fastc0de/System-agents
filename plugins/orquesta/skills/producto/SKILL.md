@@ -1,12 +1,12 @@
 ---
 name: producto
-description: Method, templates and tools for the plain-language product layer of an orquesta project (docs/producto/): the five conversation stages (vision, features, logic, experience, implementation), feature cards, flow diagrams (.flow.json → Mermaid + Excalidraw), people and feature maps, wireframes and the phase plan. Use when writing or reviewing docs/producto/, when a .flow.json or .visual.json needs to be created, validated or regenerated, or when someone asks how the orquesta stages work.
+description: Method, templates and tools for the plain-language product layer of an orquesta project (docs/producto/) - the five conversation stages (vision, features, logic, experience, implementation), feature cards, flow diagrams (.flow.json → Mermaid + Excalidraw), people and feature maps, wireframes and the phase plan. Use when writing or reviewing docs/producto/, when a .flow.json or .visual.json needs to be created, validated or regenerated, or when someone asks how the orquesta stages work.
 argument-hint: "[validar | generar <ruta> | todo]"
 ---
 
 # Product layer
 
-The product layer is what the person reads: their app described in their words. The orquesta orchestrator writes it with them in five stages. Builders and testers treat it as the contract.
+The product layer is what the person reads: their app described in their words. The orquesta orchestrator writes it with them in five stages. The build skills treat it as the contract, and so do the review skills when the person asks for a review.
 
 ## References
 
@@ -34,7 +34,7 @@ docs/producto/
   glosario.md
 ```
 
-How the app looks (directions, design system) lives in `docs/diseno/`, written by the designer from the screens agreed here: see the `orquesta:diseno` skill.
+How the app looks (directions, design system) lives in `docs/diseno/`, made from the screens agreed here with the `orquesta:diseno` skill.
 
 ## Tools
 

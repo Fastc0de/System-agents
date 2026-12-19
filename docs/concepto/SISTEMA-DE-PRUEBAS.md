@@ -1,6 +1,8 @@
-# Sistema de pruebas · v1
+# Sistema de pruebas · v2
 
 > Parte de la [visión del sistema](VISION-DEL-SISTEMA.md). Describe cómo se prueba lo construido contra lo que pediste, quién lo hace y cómo se garantiza que un fallo no vuelva.
+>
+> **Desde la v2 la revisión y las pruebas son una serie aparte, no un paso del flujo.** Dentro de la construcción solo quedan las mini-pruebas de cada paquete (nivel 1). Los niveles 2, 3 y 4 son skills que el orquestador te sugiere al cerrar una fase y ejecuta solo cuando las pides: `orquesta:revisar`, `orquesta:pruebas` y las cuatro especialidades `orquesta:probar-*`. Donde este documento dice «jefe de pruebas» o «tester», hoy es el mismo orquestador siguiendo esa skill; el diagrama de arriba muestra el equipo de la v1.
 
 ![Sistema de pruebas](diagramas/06-sistema-de-pruebas.png)
 
@@ -13,7 +15,7 @@ Que la app no solo "funcione en la máquina del que la hizo", sino que haga **lo
 ## 2. Principios
 
 1. **Orientado a tus specs.** Se prueba contra tus funcionalidades y criterios en lenguaje natural, no contra lo que el código "parece" hacer.
-2. **Independiente.** Quien construye no es quien evalúa. Los testers no pueden tocar el código de la app y los builders no pueden tocar las pruebas de aceptación ni de regresión.
+2. **Separado de la construcción.** La evaluación es un momento aparte, con otras reglas: mientras se revisa o se prueba no se toca el código de la app, y al construir no se tocan las pruebas de aceptación ni de regresión. Los arreglos llegan después, solo si das el OK.
 3. **Nada se olvida.** Cada fallo se convierte en una prueba automática permanente.
 4. **Por riesgo.** Se prueba con más profundidad lo que más daño haría si fallara: dinero, datos personales, accesos y pérdida de información.
 5. **Con evidencia.** Cada resultado se apoya en una prueba ejecutada, una captura o un video, nunca en un "debería funcionar".
@@ -25,12 +27,12 @@ Que la app no solo "funcione en la máquina del que la hizo", sino que haga **lo
 
 | Nivel | Cuándo | Quién | Qué se prueba | Qué lo garantiza |
 | --- | --- | --- | --- | --- |
-| **1 · Mini-pruebas** | Mientras se construye un paquete | Builder (frontend o backend) | Las piezas del paquete, por separado: que cada cálculo, regla o componente haga lo que debe | Un hook ejecuta las pruebas rápidas cuando el builder intenta terminar; si fallan, no puede terminar |
-| **2 · Verificación del paquete** | Al terminar cada paquete | Reviewer | **Todas** las pruebas existentes (para detectar si algo se rompió) + los criterios técnicos del paquete + alcance | El paquete no se acepta sin su veredicto PASS |
-| **3 · Evaluación de fase** | Al cerrar cada fase | Jefe de pruebas + 4 testers | Cada funcionalidad de la fase contra tus criterios, los recorridos completos en un navegador real, los casos límite, la experiencia y **toda** la batería de regresión | La fase no se cierra sin el veredicto del jefe de pruebas |
-| **4 · Evaluación de app completa** | Al final, cuando lo pidas, o sobre una app que ya existe | Jefe de pruebas + 4 testers | Lo mismo que el nivel 3, para todas las funcionalidades y con recorridos de punta a punta | Informe completo antes de la entrega |
+| **1 · Mini-pruebas** | Mientras se construye un paquete (parte del flujo) | Skills `construir-frontend` / `construir-backend` | Las piezas del paquete, por separado: que cada cálculo, regla o componente haga lo que debe | Un paquete no se marca como hecho con las pruebas rápidas en rojo |
+| **2 · Revisión** | Cuando la pidas (`/orquesta:revisar`) | Skill `revisar` | **Todas** las pruebas existentes + los criterios técnicos del paquete o de la fase + alcance + diseño | Veredicto PASS o FAIL con hallazgos numerados |
+| **3 · Evaluación de fase** | Cuando la pidas (`/orquesta:pruebas fase N`) | Skill `pruebas` + las 4 especialidades | Cada funcionalidad de la fase contra tus criterios, los recorridos completos en un navegador real, los casos límite, la experiencia y **toda** la batería de regresión | Veredicto PASA / PASA CON OBSERVACIONES / NO PASA e informe para ti |
+| **4 · Evaluación de app completa** | Cuando la pidas, o sobre una app que ya existe (`app`, `auditoria`) | Skill `pruebas` + las 4 especialidades | Lo mismo que el nivel 3, para todas las funcionalidades y con recorridos de punta a punta | Informe completo |
 
-Los niveles 1 y 2 son rápidos y frecuentes: atrapan errores pequeños pronto. Los niveles 3 y 4 son amplios: comprueban que la app, en conjunto, cumple lo que pediste.
+El nivel 1 es rápido y va dentro de cada paquete. Los niveles 2, 3 y 4 son amplios y opcionales: el orquestador te los sugiere en una línea al cerrar cada fase, y tú decides cuándo correrlos (conviene antes de publicar o de mostrar la app a otros).
 
 ---
 

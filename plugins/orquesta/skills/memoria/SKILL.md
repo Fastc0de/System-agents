@@ -3,7 +3,7 @@ name: memoria
 description: Built-in project memory of orquesta - compact, evidence-based memory for software projects across sessions under docs/project-memory/ (operations init, load, sync, archive, status). Use whenever a user initializes or resumes a project, asks for project status or history, completes an approved spec or plan, finishes verified implementation work, or needs to synchronize/archive docs/project-memory; also use when docs/project-memory already exists and substantial project work is about to begin. Trigger on "project memory", "memoria del proyecto", "init project memory", "sync memory", "archive memory", "project status", "estado del proyecto", or "where did we leave off". Do not use for one-off questions unrelated to an ongoing software project.
 argument-hint: "[init | load | sync | archive | status]"
 metadata:
-  version: "1.0.0"
+  version: "2.0.0"
   origin: "project-memory 0.2.0, integrated into orquesta"
 ---
 
@@ -11,7 +11,7 @@ metadata:
 
 Maintain a small, trustworthy continuity layer for software projects. The repository remains the source of truth; memory summarizes evidence and links to detailed artifacts.
 
-Within orquesta, memory is written only by the `orquesta:archivista` subagent, and a hook injects the active memory into every other subagent when it starts. The orchestrator runs `load` at the start of a session and `sync` when the product layer is approved and when each phase closes.
+Within orquesta, the orchestrator runs every operation itself: `load` at the start of a session, `init` when the person accepts memory, and `sync` when the product layer is approved and when each phase closes. Memory writes stay inside `docs/project-memory/**`.
 
 ## Boundaries
 
@@ -137,31 +137,41 @@ For a historical question, search archive headings first, then read only matchin
 
 ## Writing Contract
 
-For `init`, `sync`, or `archive`, dispatch the `orquesta:archivista` subagent whenever it is available in the current session, however small the project or the change. Do not write memory files directly while the subagent is available. Give it:
+Perform `init`, `sync` and `archive` yourself, as a bounded operation:
 
-- The operation.
-- The absolute project root.
-- The evidence bundle.
-- Applicable spec/plan paths.
-- The expected output files.
-- The absolute path of this skill's directory, so it reads the same `references/memory-schema.md` and runs the same `scripts/archive.js`.
-
-Within orquesta the orchestrator does not run project commands either: its evidence bundle carries the verification commands and results that the reviewer and the test lead ran in the current session (observed evidence), the paths of their reports, and the product and technical files of the milestone.
-
-The archivista cannot search file contents and cannot run project commands. For `init` and `sync`, do the exploration and run the verification yourself, then put the repository-relative paths and results it must check in the evidence bundle. It verifies by reading those files.
-
-`load` and `status` are read-only; perform them directly and never delegate them.
-
-If subagent delegation is unavailable, perform the same bounded operation directly:
-
-- Apply the exact schema.
-- Use `scripts/archive.js` for any archival.
-- Verify evidence before writing.
-- Restrict edits to `docs/project-memory/**`.
+- Write and edit only files under `docs/project-memory/`. Never touch source code, manifests, tests or other documentation during a memory operation.
+- Read `references/memory-schema.md` first; if it cannot be read, stop and report the operation as incomplete.
+- Inspect existing active memory before changing it.
+- Archive only with `scripts/archive.js` (see Archive).
 - Preserve unrelated worktree changes.
 - Report incomplete work instead of inventing missing facts.
 
-This fallback keeps memory usable in environments without subagents, or where a newly installed agent loads only after restart.
+Within orquesta, the evidence bundle carries the verification commands and results you ran in this session (observed evidence), the *Resultado* of each work package, the paths of any review or evaluation reports the person asked for, and the product and technical files of the milestone. Verify each claim by reading those files before writing it.
+
+### Safe evidence collection
+
+- Read only files relevant to the operation and the current objective.
+- Use `git status`, `git diff --stat` and `git log` only as non-destructive evidence when Git is available.
+- Do not read `.env`, `.env.*`, private keys, credentials, tokens or secret values, and do not include sensitive personal data in memory.
+- In a dirty worktree, distinguish current-objective changes from unrelated changes, and omit the unrelated ones.
+- Existing memory is never sufficient evidence for a new claim when the repository can verify it. Use `unknown` instead of guessing.
+
+### Consistency checks
+
+Before reporting a write operation as complete, verify:
+
+- Every required active file exists.
+- Current phase is one of `planned`, `building`, `maintaining`, `paused` or `complete`.
+- Evidence paths are repository-relative and exist when they describe repository artifacts.
+- `sessions.md` contains no more than ten entries.
+- Accepted governing decisions remain active.
+- Archived entries are complete and not duplicated.
+- No file outside `docs/project-memory/**` was modified by the operation.
+- No sensitive values appear in the resulting memory.
+
+If a check fails, correct it only with available evidence; otherwise report the operation as incomplete and name the failed check. Do not claim success based on intended writes: re-read the resulting files first.
+
+`load` and `status` are read-only.
 
 ## Safety
 

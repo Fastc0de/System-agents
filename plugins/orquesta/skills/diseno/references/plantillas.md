@@ -1,6 +1,6 @@
 # Design-layer templates
 
-The designer writes `docs/diseno/`. It turns the approved screens (`docs/producto/4-experiencia/`) into how the app looks and feels; it never changes what the app does or says. Content shown to the person is in their language.
+The `orquesta:diseno` skill writes `docs/diseno/`. It turns the approved screens (`docs/producto/4-experiencia/`) into how the app looks and feels; it never changes what the app does or says. Content shown to the person is in their language.
 
 ```text
 docs/diseno/
@@ -11,7 +11,7 @@ docs/diseno/
   referencia.html    the chosen system applied: component gallery + every screen, navigable
 ```
 
-The frontend builder implements from `tokens.css`, `sistema.md` and `referencia.html`; the reviewer and the experience tester verify against them. They are the **visual contract**, the counterpart of `docs/tecnico/contrato-api.md`.
+The frontend is built from `tokens.css`, `sistema.md` and `referencia.html` (`orquesta:construir-frontend`); when the person asks for a review, `orquesta:revisar` and `orquesta:probar-experiencia` verify against them. They are the **visual contract**, the counterpart of `docs/tecnico/contrato-api.md`.
 
 ---
 
@@ -155,7 +155,7 @@ Por componente: anatomía, variantes, tamaños y **todos sus estados** (normal, 
 
 ## `referencia.html`
 
-The chosen system applied, the page the builder copies from.
+The chosen system applied, the page the frontend is built from.
 
 - Links `tokens.css` (relative path) and the Google Fonts it needs; its own styles use only the token variables.
 - **Gallery:** every component of `sistema.md` with every state, labeled.
@@ -165,10 +165,10 @@ The chosen system applied, the page the builder copies from.
 
 ## Adjustments (`ajuste`)
 
-A visual change after the system exists: change `tokens.json` (raise `version`), `sistema.md` (add a row to *Historial* with the affected screens and components) and `referencia.html`. Report exactly which screens and components change, so the architect can create frontend-only work packages; the backend and the contract are never touched by a visual change.
+A visual change after the system exists: change `tokens.json` (raise `version`), `sistema.md` (add a row to *Historial* with the affected screens and components) and `referencia.html`. Report exactly which screens and components change, so frontend-only work packages can be planned (`orquesta:tecnico`); the backend and the contract are never touched by a visual change.
 
 ## How the frontend consumes it (house stack)
 
-- WP-002 copies `docs/diseno/tokens.css` to `src/app/tokens.css` and imports it after Tailwind in `src/app/globals.css`; the copy must stay identical (the reviewer checks it). An adjustment produces a frontend WP that copies it again.
+- WP-002 copies `docs/diseno/tokens.css` to `src/app/tokens.css` and imports it after Tailwind in `src/app/globals.css`; the copy must stay identical (a review checks it). An adjustment produces a frontend WP that copies it again.
 - Typefaces load with `next/font/google`, with `variable: "--fuente-titulos"` / `"--fuente-texto"` on `<body>`, which replaces the family names of `tokens.css` with the self-hosted files.
 - Components use only token utilities (`bg-fondo`, `text-texto`, `border-borde`, `font-titulos`, `rounded-md`…), never hex values, font names or the default Tailwind palette.

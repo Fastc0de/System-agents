@@ -151,7 +151,7 @@ The criteria here and in the flow's `criterios` must say the same thing; the flo
 - Boceto: [reservar.excalidraw](reservar.excalidraw)
 ```
 
-The *Estilo* section is filled in two steps: tastes before the designer works, the chosen direction and options after the person picks.
+The *Estilo* section is filled in two steps: tastes before the directions are drawn, the chosen direction and options after the person picks.
 
 ---
 

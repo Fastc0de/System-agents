@@ -6,7 +6,7 @@ Everything the person may read (`*-para-ti.md`, ledger plain fields) is in their
 
 ## `tests/e2e/playwright.config.ts`
 
-Written by the test lead the first time. Adapt `webServer.command` and `url` from `docs/tecnico/comandos.json`.
+Written the first time an evaluation runs. Adapt `webServer.command` and `url` from `docs/tecnico/comandos.json`.
 
 ```ts
 import { defineConfig, devices } from "@playwright/test";
@@ -97,7 +97,7 @@ Qué se esperaba: si dos personas eligen la misma hora, solo la primera la consi
 Qué pasó: las dos recibieron confirmación.
 Cómo reproducirlo: abrir la app en dos navegadores, elegir la misma hora y confirmar casi a la vez.
 
-- Detectado: 2026-10-20 · evaluación de la fase 1 · tester de casos límite
+- Detectado: 2026-10-20 · evaluación de la fase 1 · casos límite
 - Prueba: `tests/regresion/FALLO-012-doble-reserva.spec.ts`
 - Corrección: WP-019 (backend)
 - Historial: 2026-10-20 abierto · 2026-10-20 en-correccion · 2026-10-21 verificado
@@ -155,13 +155,13 @@ Registrarte, entrar, reservar una cita y verla en «Mis citas».
 - n criterios, n ramas; sin cubrir: …
 ```
 
-## Tester brief (from the test lead)
+## Specialty brief (from `orquesta:pruebas`)
 
 ```text
 Modo: fase 1
 Funcionalidades: FUN-02, FUN-03
 Casos: FUN-02 CA1–CA5, F02 ramas error; FUN-03 CA1–CA3, F01:limite
 Entorno: comandos en docs/tecnico/comandos.json; config tests/e2e/playwright.config.ts
-Evidencias: docs/pruebas/evidencias/fase-1/<tester>/
+Evidencias: docs/pruebas/evidencias/fase-1/<especialidad>/
 Devuelve tu TESTER REPORT.
 ```
